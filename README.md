@@ -120,13 +120,15 @@ Context Engine includes a zero-dependency **Model Context Protocol (MCP) Server*
 }
 ```
 
-When running the web server (`npm run dev` or `npm run start`), the HTTP MCP endpoint is also available at `http://localhost:3000/mcp` (`GET` for metadata, `POST` for JSON-RPC 2.0).
+When deployed to Vercel, the HTTP MCP endpoint is served automatically on your default Vercel domain at `https://<your-project>.vercel.app/mcp` (and locally at `http://localhost:3000/mcp` for `GET` discovery or `POST` JSON-RPC 2.0).
 
 ---
 
 ## Repository Structure
 
 ```text
+├── api/
+│   └── index.ts                    # Vercel serverless entrypoint for /mcp and /api/*
 ├── examples/
 │   └── byop-cloudflare-worker.js   # Reference Cloudflare Worker CORS proxy
 ├── src/
@@ -134,13 +136,15 @@ When running the web server (`npm run dev` or `npm run start`), the HTTP MCP end
 │   ├── engine/                     # Router, Readability extractor, Deduplication/Scoring, Trimmer, Adapters
 │   ├── hooks/                      # useContextEngine controller + window.ContextEngine runtime API
 │   ├── mcp/                        # Lightweight MCP Server v1.0.0 (JSON-RPC handler & stdio transport)
+│   ├── server/                     # Shared Express app factory (/mcp, /api/proxy, /api/health)
 │   ├── sources/                    # 400+ verified sources catalog & declarative registry validator
 │   ├── storage/                    # IndexedDB 20-min cache & localStorage persistence
 │   ├── types/                      # Shared TypeScript interfaces
 │   ├── workers/                    # Non-blocking Web Worker search pipeline (engine.worker.ts)
 │   ├── App.tsx                     # Main research terminal application
 │   └── index.css                   # Tailwind v4 theme & typography tokens
-├── server.ts                       # Express server with Vite, /mcp endpoint & SSRF-hardened /api/proxy
+├── server.ts                       # Local/Node Express server with Vite middleware
+├── vercel.json                     # Vercel build and /mcp + /api/* rewrite configuration
 ├── LICENSE                         # Apache License 2.0
 └── README.md                       # Project documentation
 ```

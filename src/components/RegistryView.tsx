@@ -292,6 +292,18 @@ await window.ContextEngine.registerSource(sourceConfig);`}
               <p className="text-xs font-medium text-slate-300">
                 Lightweight MCP Server (v1.0.0 · Stdio &amp; HTTP <code className="font-mono text-blue-300">/mcp</code>)
               </p>
+              <input
+                type="text"
+                readOnly
+                aria-label="MCP HTTP endpoint URL"
+                value={
+                  typeof window !== 'undefined'
+                    ? `${window.location.origin}/mcp`
+                    : '/mcp'
+                }
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full rounded-lg border border-[#1F2937] bg-[#0B0F17] px-3 py-1.5 font-mono text-[11px] text-blue-300"
+              />
               <pre className="rounded-lg border border-[#1F2937] bg-[#0B0F17] p-3 font-mono text-[11px] text-slate-300 overflow-x-auto">
 {`{
   "mcpServers": {
