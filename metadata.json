@@ -1,0 +1,6 @@
+{
+  "name": "Context Engine — AI Grounding Search",
+  "description": "Client-first meta-search engine that retrieves, deduplicates, scores, and trims verified web, academic, and open-data context into citation-grounded Markdown, XML, or JSON for AI and LLM prompts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
