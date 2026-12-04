@@ -94,6 +94,36 @@ await window.ContextEngine.registerSource({
 
 ---
 
+## Lightweight MCP Server (v1.0.0)
+
+Context Engine includes a zero-dependency **Model Context Protocol (MCP) Server** (`version: 1.0.0`) supporting both **stdio** (`npm run mcp`) and **JSON-RPC 2.0 over HTTP** (`POST /mcp`).
+
+### Exposed MCP Tools
+- `search_context` — Executes the Context Engine router, multi-hop sub-query splitter, layered retrieval, 3-gram Jaccard deduplication, and syntax-aware token trimming (`1,000`–`12,000` tokens), returning citation-grounded `markdown`, `xml`, or `json`.
+- `route_query` — Returns local 13-pathway classification, hybrid detection, sub-query splits, and contextual synonym expansions without network calls.
+- `list_sources` — Searches and filters the 400+ verified sources catalog by `pathway`, `trust`, or keyword.
+
+### Exposed MCP Resources
+- `context-engine://catalog/summary` — JSON summary of verified sources grouped by pathway and trust tier.
+- `context-engine://architecture/spec` — Grounding, deduplication, and citation specification.
+
+### Desktop MCP Client Configuration (`stdio`)
+
+```json
+{
+  "mcpServers": {
+    "context-engine": {
+      "command": "npm",
+      "args": ["run", "--silent", "mcp"]
+    }
+  }
+}
+```
+
+When running the web server (`npm run dev` or `npm run start`), the HTTP MCP endpoint is also available at `http://localhost:3000/mcp` (`GET` for metadata, `POST` for JSON-RPC 2.0).
+
+---
+
 ## Repository Structure
 
 ```text
@@ -103,13 +133,14 @@ await window.ContextEngine.registerSource({
 │   ├── components/                 # React UI components (TopBar, Sidebar, Workbench, Registry, Settings)
 │   ├── engine/                     # Router, Readability extractor, Deduplication/Scoring, Trimmer, Adapters
 │   ├── hooks/                      # useContextEngine controller + window.ContextEngine runtime API
+│   ├── mcp/                        # Lightweight MCP Server v1.0.0 (JSON-RPC handler & stdio transport)
 │   ├── sources/                    # 400+ verified sources catalog & declarative registry validator
 │   ├── storage/                    # IndexedDB 20-min cache & localStorage persistence
 │   ├── types/                      # Shared TypeScript interfaces
 │   ├── workers/                    # Non-blocking Web Worker search pipeline (engine.worker.ts)
 │   ├── App.tsx                     # Main research terminal application
 │   └── index.css                   # Tailwind v4 theme & typography tokens
-├── server.ts                       # Express server with Vite middleware & SSRF-hardened /api/proxy
+├── server.ts                       # Express server with Vite, /mcp endpoint & SSRF-hardened /api/proxy
 ├── LICENSE                         # Apache License 2.0
 └── README.md                       # Project documentation
 ```
@@ -129,7 +160,13 @@ npm install
 npm run dev
 ```
 
-The application and optional SSRF-hardened proxy server will start on `http://localhost:3000`.
+The application, HTTP MCP endpoint (`/mcp`), and optional SSRF-hardened proxy (`/api/proxy`) will start on `http://localhost:3000`.
+
+To run the standalone stdio MCP server directly:
+
+```bash
+npm run mcp
+```
 
 ### Production Build
 

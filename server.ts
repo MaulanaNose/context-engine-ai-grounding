@@ -20,6 +20,14 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import express, {type Request, type Response} from 'express';
 import {createServer as createViteServer} from 'vite';
+import {
+  handleMcpJsonRpc,
+  MCP_PROTOCOL_VERSION,
+  MCP_RESOURCES,
+  MCP_SERVER_INFO,
+  MCP_TOOLS,
+  type JsonRpcRequest,
+} from './src/mcp/mcpServer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -149,6 +157,54 @@ async function startServer() {
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({status: 'ok', service: 'context-engine-proxy', version: '1.0.0'});
+  });
+
+  /**
+   * Lightweight MCP Server v1.0.0 discovery & JSON-RPC 2.0 HTTP transport (/mcp).
+   */
+  app.get('/mcp', (_req: Request, res: Response) => {
+    res.json({
+      server: MCP_SERVER_INFO,
+      protocolVersion: MCP_PROTOCOL_VERSION,
+      transports: {
+        http: '/mcp (POST JSON-RPC 2.0)',
+        stdio: 'npm run mcp',
+      },
+      tools: MCP_TOOLS.map((t) => t.name),
+      resources: MCP_RESOURCES.map((r) => r.uri),
+    });
+  });
+
+  app.post('/mcp', express.json({limit: '256kb'}), async (req: Request, res: Response) => {
+    const body = req.body;
+    if (!body || typeof body !== 'object') {
+      res.status(400).json({
+        jsonrpc: '2.0',
+        id: null,
+        error: {code: -32600, message: 'Invalid JSON-RPC payload'},
+      });
+      return;
+    }
+
+    if (Array.isArray(body)) {
+      const responses = (
+        await Promise.all(body.map((item) => handleMcpJsonRpc(item as JsonRpcRequest)))
+      ).filter((r) => r !== null);
+
+      if (responses.length === 0) {
+        res.status(202).end();
+        return;
+      }
+      res.json(responses);
+      return;
+    }
+
+    const result = await handleMcpJsonRpc(body as JsonRpcRequest);
+    if (result === null) {
+      res.status(202).end();
+      return;
+    }
+    res.json(result);
   });
 
   /**
