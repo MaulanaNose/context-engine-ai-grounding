@@ -128,7 +128,9 @@ When deployed to Vercel, the HTTP MCP endpoint is served automatically on your d
 
 ```text
 ├── api/
-│   └── index.ts                    # Vercel serverless entrypoint for /mcp and /api/*
+│   ├── health.ts                   # Vercel serverless health check (/api/health)
+│   ├── mcp.ts                      # Vercel serverless MCP Server v1.0.0 (/mcp)
+│   └── proxy.ts                    # Vercel serverless SSRF-hardened CORS relay (/api/proxy)
 ├── examples/
 │   └── byop-cloudflare-worker.js   # Reference Cloudflare Worker CORS proxy
 ├── src/

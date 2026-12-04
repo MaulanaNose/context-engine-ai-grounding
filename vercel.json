@@ -5,14 +5,10 @@
   "rewrites": [
     {
       "source": "/mcp",
-      "destination": "/api/index"
+      "destination": "/api/mcp"
     },
     {
-      "source": "/api/(.*)",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/(.*)",
+      "source": "/((?!api/|mcp$).*)",
       "destination": "/index.html"
     }
   ]
