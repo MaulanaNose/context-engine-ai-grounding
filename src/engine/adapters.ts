@@ -211,7 +211,7 @@ async function fetchWithLayeredTransport(
           method: 'GET',
           signal: AbortSignal.timeout(timeoutMs + 1500),
         });
-        if (response.ok) {
+        if (response.ok && response.headers.has('x-proxied-status')) {
           const text = await response.text();
           return {
             text,

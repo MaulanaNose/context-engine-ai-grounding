@@ -277,11 +277,14 @@ export async function probeSourceDefinition(
 
     if (!response && useLocalProxy) {
       transport = 'local-proxy';
-      response = await tryFetch(
+      const localRes = await tryFetch(
         `/api/proxy?url=${encodeURIComponent(targetUrl)}`,
         transport,
         false,
       );
+      if (localRes.ok && localRes.headers.has('x-proxied-status')) {
+        response = localRes;
+      }
     }
 
     if (!response) {
