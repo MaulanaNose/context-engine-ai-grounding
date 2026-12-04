@@ -4,7 +4,7 @@
  *
  * React controller hook managing the Web Worker pipeline, IndexedDB cache,
  * user preferences, Global Runtime API (`window.ContextEngine`), URL hash
- * `#register=` confirmation flow, bookmarklet `?q=` launch, and WebMCP bridge.
+ * `#register=` confirmation flow, bookmarklet `?q=` launch, and postMessage bridge.
  */
 
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -41,7 +41,7 @@ import type {
 
 export interface PendingExternalRegistration {
   candidate: SourceDefinition;
-  origin: 'agent' | 'hash' | 'webmcp';
+  origin: 'agent' | 'hash' | 'extension';
   rawJson: string;
 }
 
@@ -234,7 +234,7 @@ export function useContextEngine() {
   const queueExternalSource = useCallback(
     (
       rawConfig: unknown,
-      origin: 'agent' | 'hash' | 'webmcp',
+      origin: 'agent' | 'hash' | 'extension',
     ): {accepted: boolean; pendingConfirmation?: boolean; errors?: string[]} => {
       const rate = checkRegistrationRateLimit();
       if (!rate.allowed) {
@@ -274,7 +274,7 @@ export function useContextEngine() {
   );
 
   const confirmSaveSource = useCallback(
-    (source: SourceDefinition, origin: 'user' | 'agent' | 'hash' | 'webmcp') => {
+    (source: SourceDefinition, origin: 'user' | 'agent' | 'hash' | 'extension') => {
       if (origin !== 'user') {
         recordRegistrationTimestamp();
       }
@@ -434,7 +434,7 @@ export function useContextEngine() {
     const handlePostMessage = (event: MessageEvent) => {
       if (!event.data || typeof event.data !== 'object') return;
       if (event.data.type === 'CONTEXT_ENGINE_REGISTER_SOURCE' && event.data.source) {
-        queueExternalSource(event.data.source, 'webmcp');
+        queueExternalSource(event.data.source, 'extension');
       }
     };
 

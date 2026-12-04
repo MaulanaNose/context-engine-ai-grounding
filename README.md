@@ -32,7 +32,7 @@ It runs directly in the browser with zero mandatory paid API keys and zero login
 6. **Semantic Deduplication, Noise Filtering & Multi-Factor Scoring**
    - Strips tracking query parameters (`utm_*`, `fbclid`, `ref`, `gclid`), filters default noise/paywall domains and user-muted domains, merges cross-domain syndication (>75% 3-gram Jaccard similarity on the first 500 characters) with a **Consensus Boost (+12)**, applies weighted title/body/trust/freshness scoring, and enforces a **2-results-per-domain diversity cap**.
 7. **Declarative AI Agent Source Attachment (Zero-Eval)**
-   - Supports `window.ContextEngine.registerSource(config)`, confirmation-gated `#register=<base64_json>` URL hashes, and `postMessage` / WebMCP bridges using pure JSON `json-map` property mapping with zero `eval()`.
+   - Supports `window.ContextEngine.registerSource(config)`, confirmation-gated `#register=<base64_json>` URL hashes, and `postMessage` extension bridges using pure JSON `json-map` property mapping with zero `eval()`.
 8. **Zero-Install Bookmarklet Companion**
    - Includes a draggable **Context Lookup** bookmarklet to query selected text or active page titles from any website.
 
@@ -94,42 +94,11 @@ await window.ContextEngine.registerSource({
 
 ---
 
-## Lightweight MCP Server (v1.0.0)
-
-Context Engine includes a zero-dependency **Model Context Protocol (MCP) Server** (`version: 1.0.0`) supporting both **stdio** (`npm run mcp`) and **JSON-RPC 2.0 over HTTP** (`POST /mcp`).
-
-### Exposed MCP Tools
-- `search_context` — Executes the Context Engine router, multi-hop sub-query splitter, layered retrieval, 3-gram Jaccard deduplication, and syntax-aware token trimming (`1,000`–`12,000` tokens), returning citation-grounded `markdown`, `xml`, or `json`.
-- `route_query` — Returns local 13-pathway classification, hybrid detection, sub-query splits, and contextual synonym expansions without network calls.
-- `list_sources` — Searches and filters the 400+ verified sources catalog by `pathway`, `trust`, or keyword.
-
-### Exposed MCP Resources
-- `context-engine://catalog/summary` — JSON summary of verified sources grouped by pathway and trust tier.
-- `context-engine://architecture/spec` — Grounding, deduplication, and citation specification.
-
-### Desktop MCP Client Configuration (`stdio`)
-
-```json
-{
-  "mcpServers": {
-    "context-engine": {
-      "command": "npm",
-      "args": ["run", "--silent", "mcp"]
-    }
-  }
-}
-```
-
-When deployed to Vercel, the HTTP MCP endpoint is served automatically on your default Vercel domain at `https://<your-project>.vercel.app/mcp` (and locally at `http://localhost:3000/mcp` for `GET` discovery or `POST` JSON-RPC 2.0).
-
----
-
 ## Repository Structure
 
 ```text
 ├── api/
 │   ├── health.ts                   # Vercel serverless health check (/api/health)
-│   ├── mcp.ts                      # Vercel serverless MCP Server v1.0.0 (/mcp)
 │   └── proxy.ts                    # Vercel serverless SSRF-hardened CORS relay (/api/proxy)
 ├── examples/
 │   └── byop-cloudflare-worker.js   # Reference Cloudflare Worker CORS proxy
@@ -137,8 +106,7 @@ When deployed to Vercel, the HTTP MCP endpoint is served automatically on your d
 │   ├── components/                 # React UI components (TopBar, Sidebar, Workbench, Registry, Settings)
 │   ├── engine/                     # Router, Readability extractor, Deduplication/Scoring, Trimmer, Adapters
 │   ├── hooks/                      # useContextEngine controller + window.ContextEngine runtime API
-│   ├── mcp/                        # Lightweight MCP Server v1.0.0 (JSON-RPC handler & stdio transport)
-│   ├── server/                     # Shared Express app factory (/mcp, /api/proxy, /api/health)
+│   ├── server/                     # Shared Express app factory (/api/proxy, /api/health)
 │   ├── sources/                    # 400+ verified sources catalog & declarative registry validator
 │   ├── storage/                    # IndexedDB 20-min cache & localStorage persistence
 │   ├── types/                      # Shared TypeScript interfaces
@@ -146,7 +114,7 @@ When deployed to Vercel, the HTTP MCP endpoint is served automatically on your d
 │   ├── App.tsx                     # Main research terminal application
 │   └── index.css                   # Tailwind v4 theme & typography tokens
 ├── server.ts                       # Local/Node Express server with Vite middleware
-├── vercel.json                     # Vercel build and /mcp + /api/* rewrite configuration
+├── vercel.json                     # Vercel build and /api/* + SPA rewrite configuration
 ├── LICENSE                         # Apache License 2.0
 └── README.md                       # Project documentation
 ```
@@ -166,13 +134,7 @@ npm install
 npm run dev
 ```
 
-The application, HTTP MCP endpoint (`/mcp`), and optional SSRF-hardened proxy (`/api/proxy`) will start on `http://localhost:3000`.
-
-To run the standalone stdio MCP server directly:
-
-```bash
-npm run mcp
-```
+The application and optional SSRF-hardened proxy (`/api/proxy`) will start on `http://localhost:3000`.
 
 ### Production Build
 

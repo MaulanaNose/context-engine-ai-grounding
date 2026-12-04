@@ -66,7 +66,7 @@ export function getByPath(obj: unknown, pathExpr: string): unknown {
  */
 export function validateSourceCandidate(
   raw: unknown,
-  origin: 'user' | 'agent' | 'hash' | 'webmcp',
+  origin: 'user' | 'agent' | 'hash' | 'extension',
   existingIds: ReadonlySet<string>,
 ): SourceValidationResult {
   const errors: string[] = [];

@@ -109,7 +109,7 @@ export interface SourceDefinition {
   enabled?: boolean;
   isCustom?: boolean;
   userTrusted?: boolean;
-  registeredBy?: 'builtin' | 'user' | 'agent' | 'hash' | 'webmcp';
+  registeredBy?: 'builtin' | 'user' | 'agent' | 'hash' | 'extension';
   headers?: Record<string, string>;
   mapping?: JsonMapConfig;
   lang?: string;
@@ -216,7 +216,7 @@ export interface RegistryAuditEntry {
   id: string;
   sourceId: string;
   sourceName: string;
-  origin: 'user' | 'agent' | 'hash' | 'webmcp';
+  origin: 'user' | 'agent' | 'hash' | 'extension';
   action: 'registered' | 'rejected' | 'trusted' | 'removed';
   timestamp: string;
   details: string;

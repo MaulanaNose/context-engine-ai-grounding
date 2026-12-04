@@ -135,22 +135,9 @@ async function fetchWithLayeredTransport(
     customHeaders['Api-User-Agent'] = 'ContextEngine/1.0 (+https://github.com/context-engine)';
   }
 
-  const isNodeServer =
-    typeof process !== 'undefined' &&
-    Boolean(process.versions?.node) &&
-    typeof window === 'undefined';
-
-  // Layer A: Direct Native CORS (or direct server-side fetch in Node MCP runtime)
-  if ((source.native && !downgraded) || isNodeServer) {
+  // Layer A: Direct Native CORS
+  if (source.native && !downgraded) {
     try {
-      const parsedTarget = new URL(targetUrl);
-      if (parsedTarget.protocol !== 'https:' && parsedTarget.protocol !== 'http:') {
-        throw new Error('Blocked unsupported URL scheme.');
-      }
-      if (isNodeServer && !customHeaders['User-Agent']) {
-        customHeaders['User-Agent'] = 'ContextEngine-MCP/1.0 (+https://github.com/context-engine)';
-      }
-
       const response = await fetch(targetUrl, {
         method: 'GET',
         signal: AbortSignal.timeout(timeoutMs),
@@ -167,9 +154,6 @@ async function fetchWithLayeredTransport(
       }
       throw new Error(`HTTP ${response.status}`);
     } catch (err) {
-      if (isNodeServer) {
-        throw err instanceof Error ? err : new Error('Server fetch failed');
-      }
       // Auto-Downgrade CORS: TypeError or CORS block transitions temporarily to proxy
       if (err instanceof TypeError || String(err).toLowerCase().includes('fetch')) {
         downgraded = true;

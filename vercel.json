@@ -4,11 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/mcp",
-      "destination": "/api/mcp"
-    },
-    {
-      "source": "/((?!api/|mcp$).*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

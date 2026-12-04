@@ -110,7 +110,7 @@ export const RegistryView: React.FC<RegistryViewProps> = ({
         <p className="mt-1 text-sm text-slate-400 max-w-3xl">
           Attach custom JSON APIs, RSS feeds, or OpenSearch endpoints without arbitrary code execution.
           External registrations via AI agents, <code className="font-mono text-slate-300">#register=</code> links,
-          or WebMCP are capped at community trust until explicitly trusted below.
+          or browser extension <code className="font-mono text-slate-300">postMessage</code> bridges are capped at community trust until explicitly trusted below.
         </p>
       </div>
 
@@ -271,7 +271,7 @@ export const RegistryView: React.FC<RegistryViewProps> = ({
 
           <section className="rounded-xl border border-[#1F2937] bg-[#111827] p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-100">
-              AI Agent & WebMCP Integration
+              AI Agent &amp; postMessage Integration
             </h2>
             <p className="text-xs leading-relaxed text-slate-400">
               Agents running in the browser context or companion extensions can invoke the runtime
@@ -288,33 +288,6 @@ const bundle = await window.ContextEngine.search("rust async runtime", {
 // Declarative Source Attachment (opens user confirmation modal)
 await window.ContextEngine.registerSource(sourceConfig);`}
             </pre>
-            <div className="pt-2 border-t border-[#1F2937] space-y-2">
-              <p className="text-xs font-medium text-slate-300">
-                Lightweight MCP Server (v1.0.0 · Stdio &amp; HTTP <code className="font-mono text-blue-300">/mcp</code>)
-              </p>
-              <input
-                type="text"
-                readOnly
-                aria-label="MCP HTTP endpoint URL"
-                value={
-                  typeof window !== 'undefined'
-                    ? `${window.location.origin}/mcp`
-                    : '/mcp'
-                }
-                onFocus={(e) => e.currentTarget.select()}
-                className="w-full rounded-lg border border-[#1F2937] bg-[#0B0F17] px-3 py-1.5 font-mono text-[11px] text-blue-300"
-              />
-              <pre className="rounded-lg border border-[#1F2937] bg-[#0B0F17] p-3 font-mono text-[11px] text-slate-300 overflow-x-auto">
-{`{
-  "mcpServers": {
-    "context-engine": {
-      "command": "npm",
-      "args": ["run", "--silent", "mcp"]
-    }
-  }
-}`}
-              </pre>
-            </div>
             {shareableHashLink && (
               <div>
                 <p className="text-xs font-medium text-slate-400 mb-1">

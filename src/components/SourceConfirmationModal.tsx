@@ -10,7 +10,7 @@ import type {SourceDefinition, SourceProbeResult} from '../types/contextEngine';
 
 interface SourceConfirmationModalProps {
   pending: PendingExternalRegistration | null;
-  onConfirm: (source: SourceDefinition, origin: 'agent' | 'hash' | 'webmcp') => void;
+  onConfirm: (source: SourceDefinition, origin: 'agent' | 'hash' | 'extension') => void;
   onReject: () => void;
   onTestSource: (config: unknown) => Promise<SourceProbeResult>;
 }
